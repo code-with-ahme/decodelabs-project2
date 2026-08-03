@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DecodeLabs - Project 2: Backend API Engine</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #22c55e;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+            --border-color: #334155;
+            --font-code: 'Fira Code', 'Courier New', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: #60a5fa;
+        }
+
+        .badge {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: var(--accent-green);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid var(--accent-green);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--accent-green);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--accent-red);
+            color: white;
+        }
+
+        .console {
+            background-color: #020617;
+            font-family: var(--font-code);
+            padding: 15px;
+            border-radius: 6px;
+            height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .status-200, .status-201 { color: var(--accent-green); }
+        .status-400, .status-404 { color: var(--accent-amber); }
+        .status-500 { color: var(--accent-red); }
+
+        .database-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .database-table th, .database-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .database-table th {
+            background-color: #0f172a;
+            color: var(--text-muted);
+        }
+
+        .json-preview {
+            background: #020617;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: var(--font-code);
+            color: #a5f3fc;
+            font-size: 0.85rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div>
+                <h1>DecodeLabs API Engine</h1>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Project 2: Integration Phase & Backend Logic Simulation</p>
+            </div>
+            <span class="badge">API Status: Active</span>
+        </header>
+
+        <div class="grid">
+            <!-- Left Column: API Client / Request Builder -->
+            <div class="card">
+                <h2>📡 API Endpoint Tester</h2>
+                
+                <div class="form-group">
+                    <label>HTTP Method & Route</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="httpMethod" style="width: 30%;">
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                        <input type="text" id="apiEndpoint" value="/api/users">
+                    </div>
+                </div>
+
+                <div class="form-group" id="payloadGroup">
+                    <label>Request Body (JSON)</label>
+                    <textarea id="requestBody" rows="5">{
+  "name": "Ahmed",
+  "email": "ahmed@example.com",
+  "role": "Developer"
+}</textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="sendRequest()">Send Request</button>
+                    <button class="btn-danger" onclick="clearLogs()">Clear Logs</button>
+                </div>
+            </div>
+
+            <!-- Right Column: System Logs / Terminal -->
+            <div class="card">
+                <h2>🖥️ System Logs (Network Void & Brain)</h2>
+                <div class="console" id="consoleLogs">
+                    <div class="log-entry">[SYSTEM INITIALIZED] Mock Server ready for API requests...</div>
+                </div>
+            </div>
+        </div>
+
+        <br>
+
+        <div class="grid">
+            <!-- DB Storage Simulation -->
+            <div class="card">
+                <h2>🗄️ In-Memory Database State</h2>
+                <table class="database-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dbTableBody">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Response Preview -->
+            <div class="card">
+                <h2>📥 Server Response Payload</h2>
+                <div class="form-group">
+                    <label>Status Code: <span id="responseStatus" class="badge" style="border:none;">-</span></label>
+                </div>
+                <pre class="json-preview" id="responsePayload">// Response will appear here after request</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock In-Memory Database (Server Persistence Layer)
+        let mockDatabase = [
+            { id: 101, name: "Othmane", email: "othmane@decodelabs.tech", role: "Admin" },
+            { id: 102, name: "Sara", email: "sara@decodelabs.tech", role: "Engineer" }
+        ];
+
+        let nextId = 103;
+
+        // Render Database Table
+        function renderDatabase() {
+            const tbody = document.getElementById('dbTableBody');
+            tbody.innerHTML = '';
+            mockDatabase.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.role}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Logger Function
+        function log(message, type = 'info') {
+            const consoleLogs = document.getElementById('consoleLogs');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const time = new Date().toLocaleTimeString();
+            entry.innerText = `[${time}] ${message}`;
+            consoleLogs.appendChild(entry);
+            consoleLogs.scrollTop = consoleLogs.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('consoleLogs').innerHTML = '';
+        }
+
+        // Simulated Backend Router & Logic (Gatekeeper + Endpoints)
+        function sendRequest() {
+            const method = document.getElementById('httpMethod').value;
+            const endpoint = document.getElementById('apiEndpoint').value.trim();
+            const bodyRaw = document.getElementById('requestBody').value;
+            
+            log(`--> ${method} ${endpoint}`, 'info');
+
+            setTimeout(() => {
+                // Route 1: GET /api/users
+                if (method === 'GET' && endpoint === '/api/users') {
+                    respond(200, { success: true, count: mockDatabase.length, data: mockDatabase });
+                }
+                // Route 2: GET /api/users/{id}
+                else if (method === 'GET' && endpoint.startsWith('/api/users/')) {
+                    const id = parseInt(endpoint.split('/')[3]);
+                    const user = mockDatabase.find(u => u.id === id);
+                    if (user) {
+                        respond(200, { success: true, data: user });
+                    } else {
+                        respond(404, { success: false, error: "Resource Not Found (User ID does not exist)" });
+                    }
+                }
+                // Route 3: POST /api/users (Create User with Syntactic Validation)
+                else if (method === 'POST' && endpoint === '/api/users') {
+                    try {
+                        const payload = JSON.parse(bodyRaw);
+                        
+                        // Syntactic & Semantic Validation (Blood-Brain Barrier)
+                        if (!payload.name || !payload.email) {
+                            respond(400, { success: false, error: "Bad Request: 'name' and 'email' are mandatory fields." });
+                            return;
+                        }
+                        if (!payload.email.includes('@')) {
+                            respond(400, { success: false, error: "Bad Request: Invalid email format." });
+                            return;
+                        }
+
+                        const newUser = {
+                            id: nextId++,
+                            name: payload.name,
+                            email: payload.email,
+                            role: payload.role || "Member"
+                        };
+                        mockDatabase.push(newUser);
+                        renderDatabase();
+                        respond(201, { success: true, message: "User created successfully", data: newUser });
+
+                    } catch (e) {
+                        respond(400, { success: false, error: "Malformed JSON payload provided." });
+                    }
+                }
+                // Route 4: DELETE /api/users/{id}
+                else if (method === 'DELETE' && endpoint.startsWith('/api/users/')) {
+                    const id = parseInt(endpoint.split('/')[3]);
+                    const index = mockDatabase.findIndex(u => u.id === id);
+                    if (index !== -1) {
+                        const deleted = mockDatabase.splice(index, 1);
+                        renderDatabase();
+                        respond(200, { success: true, message: `User ${id} removed.`, data: deleted[0] });
+                    } else {
+                        respond(404, { success: false, error: "Cannot delete: User ID not found." });
+                    }
+                }
+                // 404 Route Not Found
+                else {
+                    respond(404, { success: false, error: `Route ${method} ${endpoint} not implemented.` });
+                }
+            }, 300); // 300ms simulated network latency
+        }
+
+        function respond(status, data) {
+            const statusEl = document.getElementById('responseStatus');
+            const payloadEl = document.getElementById('responsePayload');
+            
+            statusEl.innerText = status;
+            payloadEl.innerText = JSON.stringify(data, null, 2);
+
+            let statusClass = 'status-200';
+            if (status >= 400 && status < 500) statusClass = 'status-400';
+            if (status >= 500) statusClass = 'status-500';
+
+            statusEl.className = `badge ${statusClass}`;
+            log(`<-- HTTP ${status} ${status === 200 || status === 201 ? 'OK' : 'ERROR'}`, statusClass);
+        }
+
+        // Init
+        renderDatabase();
+    </script>
+</body>
+</html>
